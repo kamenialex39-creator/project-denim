@@ -1,17 +1,20 @@
-
 import { useState } from "react";
 import {
-  ShoppingBag,
   Menu,
   X,
   ArrowUpRight,
   ArrowRight,
   Instagram,
-  Plus,
-  Minus,
-  Trash2,
+  MessageCircle,
+  Mail,
 } from "lucide-react";
 
+// South African WhatsApp number in international format, without the + sign.
+const WHATSAPP_NUMBER = "27681218325";
+const CONTACT_EMAIL = "simangalisobnd@gmail.com";
+
+// These are the sample catalogue entries from the supplied project files.
+// Confirm product names, prices, images and availability before publishing.
 const products = [
   {
     id: 1,
@@ -47,99 +50,65 @@ const products = [
   },
 ];
 
+function money(amount) {
+  return new Intl.NumberFormat("en-ZA", {
+    style: "currency",
+    currency: "ZAR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function createWhatsAppLink(product) {
+  const message = product
+    ? `Hello ProjectDenim! I'm interested in ${product.name} (${product.category}), listed at ${money(product.price)}. Please confirm availability, available sizes and colours.`
+    : "Hello ProjectDenim! I'd like to enquire about your latest collection. Please share more information.";
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 function App() {
-  const [cart, setCart] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
 
-  const addToCart = (product) => {
-    setCart((current) => {
-      const existing = current.find((item) => item.id === product.id);
-
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-
-      return [...current, { ...product, quantity: 1 }];
-    });
-
-    setCartOpen(true);
-  };
-
-  const updateQuantity = (id, change) => {
-    setCart((current) =>
-      current
-        .map((item) =>
-          item.id === id
-            ? { ...item, quantity: item.quantity + change }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  };
-
-  const removeItem = (id) => {
-    setCart((current) => current.filter((item) => item.id !== id));
-  };
-
-  const money = (amount) =>
-    new Intl.NumberFormat("en-ZA", {
-      style: "currency",
-      currency: "ZAR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-
-  const cartCount = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
-
-  const subtotal = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
-
-  const deliveryRemaining = Math.max(1500 - subtotal, 0);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <div className="site-shell">
       <div className="announcement">
-        FREE DELIVERY ON ORDERS OVER R1,500
+        DISCOVER THE LATEST DENIM &amp; STREETWEAR — ENQUIRE DIRECTLY ON WHATSAPP
       </div>
 
       <header className="header">
         <button
           className="mobile-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
 
-        <a href="#home" className="logo">
+        <a href="#home" className="logo" onClick={closeMenu}>
           PROJECT<span>DENIM</span>
           <small>DENIM. CULTURE. IDENTITY.</small>
         </a>
 
-        <nav className={menuOpen ? "nav nav-open" : "nav"}>
-          <a href="#home" onClick={() => setMenuOpen(false)}>HOME</a>
-          <a href="#shop" onClick={() => setMenuOpen(false)}>SHOP</a>
-          <a href="#collections" onClick={() => setMenuOpen(false)}>COLLECTIONS</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>OUR STORY</a>
+        <nav className={menuOpen ? "nav nav-open" : "nav"} aria-label="Main navigation">
+          <a href="#home" onClick={closeMenu}>HOME</a>
+          <a href="#shop" onClick={closeMenu}>COLLECTION</a>
+          <a href="#collections" onClick={closeMenu}>CATEGORIES</a>
+          <a href="#about" onClick={closeMenu}>OUR STORY</a>
         </nav>
 
-        <button
-          className="cart-link"
-          onClick={() => setCartOpen(true)}
-          aria-label={`Open shopping bag, ${cartCount} items`}
+        <a
+          className="header-contact"
+          href={createWhatsAppLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Contact ProjectDenim on WhatsApp"
         >
-          <ShoppingBag size={19} />
-          <span>BAG ({cartCount})</span>
-        </button>
+          <MessageCircle size={17} />
+          <span>CONTACT US</span>
+        </a>
       </header>
 
       <main>
@@ -195,7 +164,7 @@ function App() {
               <span>01 / MEN</span>
               <h3>DENIM<br />FOR THE STREETS.</h3>
               <span className="collection-cta">
-                SHOP MEN <ArrowRight size={17} />
+                EXPLORE MEN <ArrowRight size={17} />
               </span>
             </a>
 
@@ -203,7 +172,7 @@ function App() {
               <span>02 / WOMEN</span>
               <h3>MAKE YOUR<br />OWN RULES.</h3>
               <span className="collection-cta">
-                SHOP WOMEN <ArrowRight size={17} />
+                EXPLORE WOMEN <ArrowRight size={17} />
               </span>
             </a>
           </div>
@@ -215,21 +184,24 @@ function App() {
               <p className="eyebrow">CURATED FOR YOUR EVERYDAY</p>
               <h2>THE LATEST DROPS</h2>
             </div>
-            <span className="product-count">04 PRODUCTS</span>
+            <span className="product-count">{String(products.length).padStart(2, "0")} PRODUCTS</span>
           </div>
 
           <div className="product-grid">
             {products.map((product) => (
               <article className="product-card" key={product.id}>
                 <div className="product-image-wrap">
-                  <img src={product.image} alt={product.name} />
+                  <img src={product.image} alt={product.name} loading="lazy" />
                   <span className="product-tag">{product.tag}</span>
-                  <button
+                  <a
                     className="quick-add"
-                    onClick={() => addToCart(product)}
+                    href={createWhatsAppLink(product)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Enquire on WhatsApp about ${product.name}`}
                   >
-                    ADD TO BAG +
-                  </button>
+                    <MessageCircle size={15} /> ENQUIRE ON WHATSAPP
+                  </a>
                 </div>
 
                 <div className="product-info">
@@ -242,162 +214,58 @@ function App() {
               </article>
             ))}
           </div>
+          <p className="catalogue-note">
+            Interested in an item? Contact us to confirm current stock, sizes and colours.
+          </p>
         </section>
 
         <section className="statement">
           <p className="eyebrow">PROJECTDENIM / THE MOVEMENT</p>
           <h2>NOT MADE TO FIT IN.</h2>
           <p>MADE TO STAND OUT.</p>
-          <a href="#shop" className="primary-button">
-            DISCOVER YOUR STYLE <ArrowUpRight size={18} />
+          <a href={createWhatsAppLink()} className="primary-button" target="_blank" rel="noopener noreferrer">
+            ENQUIRE ABOUT THE COLLECTION <ArrowUpRight size={18} />
           </a>
         </section>
       </main>
 
-      <footer className="footer">
+      <footer className="footer" id="contact">
         <div>
           <a href="#home" className="logo footer-logo">
             PROJECT<span>DENIM</span>
             <small>DENIM. CULTURE. IDENTITY.</small>
           </a>
           <p>Premium denim. Urban culture. South Africa.</p>
+          <a className="footer-email" href={`mailto:${CONTACT_EMAIL}`}>
+            <Mail size={14} /> {CONTACT_EMAIL}
+          </a>
         </div>
 
         <div className="footer-links">
-          <a href="#shop">SHOP</a>
-          <a href="#collections">COLLECTIONS</a>
+          <a href="#shop">COLLECTION</a>
+          <a href="#collections">CATEGORIES</a>
           <a href="#about">OUR STORY</a>
+          <a href={createWhatsAppLink()} target="_blank" rel="noopener noreferrer">WHATSAPP</a>
         </div>
 
         <div className="footer-social">
-          <a href="#home" aria-label="Instagram">
-            <Instagram />
+          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ProjectDenim">
+            <MessageCircle />
           </a>
-          <span>© 2026 PROJECTDENIM</span>
+          <span>© {new Date().getFullYear()} PROJECTDENIM</span>
         </div>
       </footer>
 
-      {cartOpen && (
-        <div className="cart-overlay" onClick={() => setCartOpen(false)}>
-          <aside
-            className="cart-drawer"
-            onClick={(event) => event.stopPropagation()}
-            aria-label="Shopping bag"
-          >
-            <div className="cart-header">
-              <div>
-                <p className="eyebrow">YOUR SELECTION</p>
-                <h2>SHOPPING BAG ({cartCount})</h2>
-              </div>
-              <button
-                className="cart-close"
-                onClick={() => setCartOpen(false)}
-                aria-label="Close shopping bag"
-              >
-                <X size={23} />
-              </button>
-            </div>
-
-            {cart.length === 0 ? (
-              <div className="cart-empty">
-                <ShoppingBag size={42} strokeWidth={1} />
-                <h3>YOUR BAG IS EMPTY</h3>
-                <p>Looks like you haven't found your fit yet.</p>
-                <button
-                  className="primary-button"
-                  onClick={() => {
-                    setCartOpen(false);
-                    document.getElementById("shop")?.scrollIntoView({
-                      behavior: "smooth",
-                    });
-                  }}
-                >
-                  EXPLORE THE COLLECTION <ArrowUpRight size={17} />
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="delivery-message">
-                  {deliveryRemaining > 0
-                    ? `You're ${money(deliveryRemaining)} away from free delivery.`
-                    : "You've unlocked free delivery!"}
-                  <div className="delivery-track">
-                    <div
-                      className="delivery-progress"
-                      style={{
-                        width: `${Math.min((subtotal / 1500) * 100, 100)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="cart-items">
-                  {cart.map((item) => (
-                    <article className="cart-item" key={item.id}>
-                      <img src={item.image} alt={item.name} />
-
-                      <div className="cart-item-details">
-                        <p>{item.category}</p>
-                        <h3>{item.name}</h3>
-                        <strong>{money(item.price)}</strong>
-
-                        <div className="quantity-control">
-                          <button
-                            onClick={() => updateQuantity(item.id, -1)}
-                            aria-label={`Decrease ${item.name} quantity`}
-                          >
-                            <Minus size={14} />
-                          </button>
-                          <span>{item.quantity}</span>
-                          <button
-                            onClick={() => updateQuantity(item.id, 1)}
-                            aria-label={`Increase ${item.name} quantity`}
-                          >
-                            <Plus size={14} />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="cart-item-actions">
-                        <strong>{money(item.price * item.quantity)}</strong>
-                        <button
-                          className="remove-item"
-                          onClick={() => removeItem(item.id)}
-                          aria-label={`Remove ${item.name}`}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-
-                <div className="cart-footer">
-                  <div className="subtotal-row">
-                    <span>SUBTOTAL</span>
-                    <strong>{money(subtotal)}</strong>
-                  </div>
-                  <p>Delivery and taxes calculated at checkout.</p>
-                  <button
-                    className="checkout-button"
-                    onClick={() =>
-                      alert("Checkout integration is coming next. Your bag is ready!")
-                    }
-                  >
-                    PROCEED TO CHECKOUT <ArrowUpRight size={18} />
-                  </button>
-                  <button
-                    className="continue-shopping"
-                    onClick={() => setCartOpen(false)}
-                  >
-                    CONTINUE SHOPPING
-                  </button>
-                </div>
-              </>
-            )}
-          </aside>
-        </div>
-      )}
+      <a
+        className="whatsapp-float"
+        href={createWhatsAppLink()}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with ProjectDenim on WhatsApp"
+      >
+        <MessageCircle size={22} />
+        <span>CHAT WITH US</span>
+      </a>
     </div>
   );
 }
