@@ -1,273 +1,105 @@
-import { useState } from "react";
-import {
-  Menu,
-  X,
-  ArrowUpRight,
-  ArrowRight,
-  Instagram,
-  MessageCircle,
-  Mail,
-} from "lucide-react";
+import { useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Instagram, Menu, MessageCircle, X, Mail, ChevronLeft, ChevronRight } from 'lucide-react';
+import monarch from './assets/product-1.webp';
+import form01 from './assets/product-2.webp';
+import projectGilet from './assets/product-3.webp';
+import fieldwork from './assets/product-4.webp';
+import miniBag from './assets/product-5.webp';
+import hoboBag from './assets/product-6.webp';
 
-// South African WhatsApp number in international format, without the + sign.
-const WHATSAPP_NUMBER = "27681218325";
-const CONTACT_EMAIL = "simangalisobnd@gmail.com";
+const WHATSAPP_NUMBER = '27681218325';
+const CONTACT_EMAIL = 'simangalisobnd@gmail.com';
 
-// These are the sample catalogue entries from the supplied project files.
-// Confirm product names, prices, images and availability before publishing.
+// Prices are deliberately null until the confirmed selling prices are supplied.
+// Add numeric ZAR values here to display them automatically across the catalogue.
 const products = [
-  {
-    id: 1,
-    name: "Essential Baggy Denim",
-    category: "DENIM / MEN",
-    price: 899,
-    image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=800",
-    tag: "BESTSELLER",
-  },
-  {
-    id: 2,
-    name: "Vintage Blue Jacket",
-    category: "OUTERWEAR",
-    price: 1299,
-    image: "https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=800",
-    tag: "NEW ARRIVAL",
-  },
-  {
-    id: 3,
-    name: "Classic Denim Fit",
-    category: "DENIM / WOMEN",
-    price: 999,
-    image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800",
-    tag: "ESSENTIAL",
-  },
-  {
-    id: 4,
-    name: "Urban Denim Shirt",
-    category: "EVERYDAY WEAR",
-    price: 749,
-    image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=800",
-    tag: "LIMITED",
-  },
+  { id: 'monarch-gilet', name: 'MONARCH GILET', category: 'Outerwear', label: '01 / OUTERWEAR', fabric: 'Black Bull Denim', lining: 'Floral printed woven polyester', description: 'A structured sleeveless denim gilet with contrast topstitching, metal shank buttons and flap chest pockets.', image: monarch, price: null, availability: 'Regular stock' },
+  { id: 'form-01-jacket', name: 'FORM 01 JACKET', category: 'Outerwear', label: '02 / OUTERWEAR', fabric: 'Black Canvas', lining: 'Black polyester jacquard', description: 'A clean, structured canvas jacket with a front zip fastening and utility-inspired zip pockets.', image: form01, price: null, availability: 'Regular stock' },
+  { id: 'project-gilet', name: 'PROJECT GILET', category: 'Outerwear', label: '03 / OUTERWEAR', fabric: 'Indigo Bull Denim', lining: 'Brown & cream diamond-check woven polyester', description: 'A structured denim gilet with contrast topstitching, metal shank buttons, flap chest pockets, angled welt pockets and a diamond-check inner lining.', image: projectGilet, price: null, availability: 'Regular stock' },
+  { id: 'fieldwork-01-jacket', name: 'FIELDWORK 01 JACKET', category: 'Outerwear', label: '04 / OUTERWEAR', fabric: 'Washed black canvas', lining: 'Black corduroy', description: 'A structured canvas exterior with a soft corduroy lining for added comfort and texture, finished with distinctive utility pocket detailing.', image: fieldwork, price: null, availability: 'Regular stock' },
+  { id: 'project-mini-bag', name: 'PROJECT MINI BAG', category: 'Accessories', label: '05 / ACCESSORIES', fabric: 'Indigo denim', lining: 'Polyester jacquard', description: 'A compact denim shoulder bag with an adjustable strap and metal hardware.', image: miniBag, price: null, availability: 'Regular stock' },
+  { id: 'project-hobo-bag', name: 'PROJECT HOBO BAG', category: 'Accessories', label: '06 / ACCESSORIES', fabric: 'Indigo denim', lining: 'Polyester jacquard', description: 'A relaxed denim hobo bag with a curved silhouette, shoulder strap and contrast construction details.', image: hoboBag, price: null, availability: 'Regular stock' },
 ];
 
-function money(amount) {
-  return new Intl.NumberFormat("en-ZA", {
-    style: "currency",
-    currency: "ZAR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-function createWhatsAppLink(product) {
-  const message = product
-    ? `Hello ProjectDenim! I'm interested in ${product.name} (${product.category}), listed at ${money(product.price)}. Please confirm availability, available sizes and colours.`
-    : "Hello ProjectDenim! I'd like to enquire about your latest collection. Please share more information.";
-
+const money = (amount) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(amount);
+const whatsappUrl = (product, size = '') => {
+  const priceText = product.price == null ? 'Price: please confirm current price' : `Price: ${money(product.price)}`;
+  const message = `Hello ProjectDenim, I'm interested in the ${product.name}.\n${priceText}\nCustom sizing: ${size || 'Please advise available sizing options'}\nPlease share availability and next steps.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+};
+
+function ProductDialog({ product, onClose }) {
+  const [size, setSize] = useState('');
+  if (!product) return null;
+  return (
+    <div className="dialog-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <section className="product-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <button className="dialog-close icon-button" onClick={onClose} aria-label="Close product details"><X /></button>
+        <div className="dialog-image"><img src={product.image} alt={`${product.name} product photograph`} /></div>
+        <div className="dialog-copy">
+          <p className="eyebrow">{product.label}</p>
+          <h2 id="dialog-title">{product.name}</h2>
+          <p className="dialog-price">{product.price == null ? 'PRICE TO BE CONFIRMED' : money(product.price)}</p>
+          <p className="dialog-description">{product.description}</p>
+          <dl className="spec-list">
+            <div><dt>Fabric</dt><dd>{product.fabric}</dd></div>
+            <div><dt>Lining</dt><dd>{product.lining}</dd></div>
+            <div><dt>Availability</dt><dd>{product.availability}</dd></div>
+            <div><dt>Sizing</dt><dd>Custom sizing available — confirm measurements with us</dd></div>
+          </dl>
+          <label className="size-label" htmlFor="custom-size">CUSTOM SIZE / MEASUREMENTS <span>(OPTIONAL)</span></label>
+          <input id="custom-size" className="size-input" value={size} onChange={(e) => setSize(e.target.value)} placeholder="e.g. Chest 102 cm, length 66 cm" />
+          <a className="whatsapp-button dialog-whatsapp" href={whatsappUrl(product, size)} target="_blank" rel="noreferrer"><MessageCircle size={18} /> ENQUIRE ON WHATSAPP <ArrowUpRight size={17} /></a>
+          <p className="micro-note">Your enquiry opens WhatsApp with this product's details pre-filled.</p>
+        </div>
+      </section>
+    </div>
+  );
 }
 
-function App() {
+export default function App() {
+  const [filter, setFilter] = useState('All');
+  const [selected, setSelected] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const closeMenu = () => setMenuOpen(false);
+  const filteredProducts = useMemo(() => filter === 'All' ? products : products.filter((p) => p.category === filter), [filter]);
 
   return (
     <div className="site-shell">
-      <div className="announcement">
-        DISCOVER THE LATEST DENIM &amp; STREETWEAR — ENQUIRE DIRECTLY ON WHATSAPP
-      </div>
-
+      <div className="announcement">SOUTH AFRICAN DESIGN · CUSTOM SIZING AVAILABLE</div>
       <header className="header">
-        <button
-          className="mobile-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-
-        <a href="#home" className="logo" onClick={closeMenu}>
-          PROJECT<span>DENIM</span>
-          <small>DENIM. CULTURE. IDENTITY.</small>
-        </a>
-
-        <nav className={menuOpen ? "nav nav-open" : "nav"} aria-label="Main navigation">
-          <a href="#home" onClick={closeMenu}>HOME</a>
-          <a href="#shop" onClick={closeMenu}>COLLECTION</a>
-          <a href="#collections" onClick={closeMenu}>CATEGORIES</a>
-          <a href="#about" onClick={closeMenu}>OUR STORY</a>
+        <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
+        <a href="#home" className="logo">PROJECT<span>DENIM</span><small>DENIM. CULTURE. IDENTITY.</small></a>
+        <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
+          <a href="#home" onClick={() => setMenuOpen(false)}>HOME</a><a href="#shop" onClick={() => setMenuOpen(false)}>COLLECTION</a><a href="#story" onClick={() => setMenuOpen(false)}>OUR STORY</a><a href="#contact" onClick={() => setMenuOpen(false)}>CONTACT</a>
         </nav>
-
-        <a
-          className="header-contact"
-          href={createWhatsAppLink()}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Contact ProjectDenim on WhatsApp"
-        >
-          <MessageCircle size={17} />
-          <span>CONTACT US</span>
-        </a>
+        <a className="header-contact" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hello ProjectDenim, I would like to enquire about your collection.')}`} target="_blank" rel="noreferrer"><MessageCircle size={17} /><span>ENQUIRE</span></a>
       </header>
 
       <main>
         <section className="hero" id="home">
           <div className="hero-image" />
-          <div className="hero-content">
-            <p className="eyebrow">THE NEW DENIM GENERATION</p>
-            <h1>
-              WEAR YOUR
-              <br />
-              <span>IDENTITY.</span>
-            </h1>
-            <p className="hero-description">
-              More than denim. A statement of culture,
-              confidence and individuality.
-            </p>
-            <a href="#shop" className="primary-button">
-              EXPLORE THE COLLECTION <ArrowUpRight size={18} />
-            </a>
-          </div>
-          <div className="hero-bottom">
-            <span>01 / 04 — THE DENIM EDIT</span>
-            <span>SOUTH AFRICA · EST. 2026</span>
-          </div>
+          <div className="hero-content"><p className="eyebrow">THE NEW DENIM GENERATION</p><h1>WEAR YOUR<br /><span>IDENTITY.</span></h1><p className="hero-description">Considered denim, utility outerwear and everyday pieces. Designed to express individuality.</p><a href="#shop" className="primary-button">EXPLORE THE COLLECTION <ArrowUpRight size={18} /></a></div>
+          <div className="hero-bottom"><span>PROJECTDENIM / THE COLLECTION</span><span>SOUTH AFRICA · EST. 2026</span></div>
         </section>
 
-        <section className="intro-section" id="about">
-          <p className="eyebrow">BUILT DIFFERENT. WORN DIFFERENT.</p>
-          <h2>
-            DENIM IS NOT JUST WHAT
-            <br />
-            YOU WEAR. IT'S <span>WHO YOU ARE.</span>
-          </h2>
-          <p>
-            ProjectDenim brings together timeless denim,
-            modern streetwear and everyday self-expression.
-          </p>
-        </section>
-
-        <section className="collections" id="collections">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">FIND YOUR FIT</p>
-              <h2>THE COLLECTIONS</h2>
-            </div>
-            <a href="#shop" className="text-link">
-              VIEW ALL <ArrowUpRight size={17} />
-            </a>
-          </div>
-
-          <div className="collection-grid">
-            <a href="#shop" className="collection-card collection-men">
-              <span>01 / MEN</span>
-              <h3>DENIM<br />FOR THE STREETS.</h3>
-              <span className="collection-cta">
-                EXPLORE MEN <ArrowRight size={17} />
-              </span>
-            </a>
-
-            <a href="#shop" className="collection-card collection-women">
-              <span>02 / WOMEN</span>
-              <h3>MAKE YOUR<br />OWN RULES.</h3>
-              <span className="collection-cta">
-                EXPLORE WOMEN <ArrowRight size={17} />
-              </span>
-            </a>
-          </div>
-        </section>
+        <section className="intro-section" id="story"><p className="eyebrow">BUILT DIFFERENT. WORN DIFFERENT.</p><h2>DENIM IS NOT JUST WHAT<br />YOU WEAR. IT'S <span>WHO YOU ARE.</span></h2><p>ProjectDenim brings together considered materials, purposeful construction and contemporary self-expression.</p></section>
 
         <section className="products-section" id="shop">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">CURATED FOR YOUR EVERYDAY</p>
-              <h2>THE LATEST DROPS</h2>
-            </div>
-            <span className="product-count">{String(products.length).padStart(2, "0")} PRODUCTS</span>
-          </div>
-
-          <div className="product-grid">
-            {products.map((product) => (
-              <article className="product-card" key={product.id}>
-                <div className="product-image-wrap">
-                  <img src={product.image} alt={product.name} loading="lazy" />
-                  <span className="product-tag">{product.tag}</span>
-                  <a
-                    className="quick-add"
-                    href={createWhatsAppLink(product)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Enquire on WhatsApp about ${product.name}`}
-                  >
-                    <MessageCircle size={15} /> ENQUIRE ON WHATSAPP
-                  </a>
-                </div>
-
-                <div className="product-info">
-                  <div>
-                    <p>{product.category}</p>
-                    <h3>{product.name}</h3>
-                  </div>
-                  <strong>{money(product.price)}</strong>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="catalogue-note">
-            Interested in an item? Contact us to confirm current stock, sizes and colours.
-          </p>
+          <div className="section-heading"><div><p className="eyebrow">THE PROJECTDENIM EDIT</p><h2>THE COLLECTION</h2></div><span className="product-count">{filteredProducts.length.toString().padStart(2, '0')} PIECES</span></div>
+          <div className="filter-row" aria-label="Filter products">{['All', 'Outerwear', 'Accessories'].map((item) => <button key={item} className={filter === item ? 'filter-chip active' : 'filter-chip'} onClick={() => setFilter(item)}>{item}</button>)}</div>
+          <div className="product-grid">{filteredProducts.map((product, index) => <article className="product-card" key={product.id}>
+            <button className="product-image-wrap" onClick={() => setSelected(product)} aria-label={`View ${product.name} details`}><img src={product.image} alt={product.name} loading={index > 1 ? 'lazy' : 'eager'} /><span className="product-number">{product.label}</span><span className="view-product">VIEW PIECE <ArrowUpRight size={16} /></span></button>
+            <div className="product-info"><div><p>{product.category.toUpperCase()}</p><h3>{product.name}</h3><span className="product-spec">{product.fabric}</span></div><strong>{product.price == null ? 'PRICE TBC' : money(product.price)}</strong></div>
+            <button className="product-enquire" onClick={() => setSelected(product)}>VIEW DETAILS & ENQUIRE <ArrowRight size={15} /></button>
+          </article>)}</div>
         </section>
 
-        <section className="statement">
-          <p className="eyebrow">PROJECTDENIM / THE MOVEMENT</p>
-          <h2>NOT MADE TO FIT IN.</h2>
-          <p>MADE TO STAND OUT.</p>
-          <a href={createWhatsAppLink()} className="primary-button" target="_blank" rel="noopener noreferrer">
-            ENQUIRE ABOUT THE COLLECTION <ArrowUpRight size={18} />
-          </a>
-        </section>
+        <section className="statement"><p className="eyebrow">PROJECTDENIM / THE MOVEMENT</p><h2>NOT MADE TO FIT IN.</h2><p>MADE TO STAND OUT.</p><a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hello ProjectDenim, I would like to enquire about your collection.')}`} target="_blank" rel="noreferrer" className="primary-button">START AN ENQUIRY <ArrowUpRight size={18} /></a></section>
       </main>
 
-      <footer className="footer" id="contact">
-        <div>
-          <a href="#home" className="logo footer-logo">
-            PROJECT<span>DENIM</span>
-            <small>DENIM. CULTURE. IDENTITY.</small>
-          </a>
-          <p>Premium denim. Urban culture. South Africa.</p>
-          <a className="footer-email" href={`mailto:${CONTACT_EMAIL}`}>
-            <Mail size={14} /> {CONTACT_EMAIL}
-          </a>
-        </div>
-
-        <div className="footer-links">
-          <a href="#shop">COLLECTION</a>
-          <a href="#collections">CATEGORIES</a>
-          <a href="#about">OUR STORY</a>
-          <a href={createWhatsAppLink()} target="_blank" rel="noopener noreferrer">WHATSAPP</a>
-        </div>
-
-        <div className="footer-social">
-          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ProjectDenim">
-            <MessageCircle />
-          </a>
-          <span>© {new Date().getFullYear()} PROJECTDENIM</span>
-        </div>
-      </footer>
-
-      <a
-        className="whatsapp-float"
-        href={createWhatsAppLink()}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with ProjectDenim on WhatsApp"
-      >
-        <MessageCircle size={22} />
-        <span>CHAT WITH US</span>
-      </a>
+      <footer className="footer" id="contact"><div><a href="#home" className="logo footer-logo">PROJECT<span>DENIM</span><small>DENIM. CULTURE. IDENTITY.</small></a><p>Considered denim. Urban culture. South Africa.</p></div><div className="footer-links"><a href="#shop">COLLECTION</a><a href="#story">OUR STORY</a><a href={`mailto:${CONTACT_EMAIL}`}>EMAIL US</a></div><div className="footer-contact"><a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer"><MessageCircle size={18} /> +27 68 121 8325</a><a href={`mailto:${CONTACT_EMAIL}`}><Mail size={17} /> {CONTACT_EMAIL}</a><span>© 2026 PROJECTDENIM</span></div></footer>
+      <a className="floating-whatsapp" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hello ProjectDenim, I would like to enquire about your collection.')}`} target="_blank" rel="noreferrer" aria-label="Contact ProjectDenim on WhatsApp"><MessageCircle size={22} /></a>
+      <ProductDialog product={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
-
-export default App;
