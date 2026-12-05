@@ -820,7 +820,6 @@ button {
     max-width: 100%;
     font-size: 9px;
   }
-
   
 /* PROJECTDENIM — DENIM COLOUR THEME */
 
@@ -904,4 +903,4 @@ button,
 a {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
-
+}
