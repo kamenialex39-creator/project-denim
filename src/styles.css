@@ -820,87 +820,131 @@ button {
     max-width: 100%;
     font-size: 9px;
   }
-  
-/* PROJECTDENIM — DENIM COLOUR THEME */
+}
 
+/* PROJECTDENIM — SINGLE DENIM BLUE COLOUR THEME */
 :root {
-  --denim-dark: #0F1223;
-  --denim-blue: #1A2539;
-  --denim-light: #263955;
-  --stitch-copper: #A66B3F;
-  --warm-white: #F5F3EF;
-  --muted-white: #C5C5C8;
+  --black: #263B5A;
+  --white: #ffffff;
+  --blue: #263B5A;
+  --muted: #d0d8e2;
+  --line: rgba(255, 255, 255, 0.22);
 }
 
-/* Main website */
-body {
-  background-color: var(--denim-dark);
-  color: var(--warm-white);
+html,
+body,
+.site-shell,
+.announcement,
+.header,
+.nav,
+.nav.nav-open,
+.hero,
+.intro-section,
+.products-section,
+.product-info,
+.statement,
+.footer,
+.product-dialog,
+.dialog-image,
+.dialog-copy,
+.size-input {
+  background-color: #263B5A;
 }
 
-/* Header */
-header {
-  background-color: var(--denim-dark);
-  color: var(--warm-white);
-}
-
-/* Product section */
-.products-section {
-  background-color: var(--denim-dark);
-  color: var(--warm-white);
-}
-
-/* Product cards */
-.product-info {
-  background-color: var(--denim-blue);
-  color: var(--warm-white);
-}
-
-.product-info h3 {
-  color: var(--warm-white);
-}
-
-/* Product enquiry links */
-.product-enquire {
-  color: var(--warm-white);
-  border-color: var(--stitch-copper);
-}
-
-.product-enquire:hover {
-  background-color: var(--stitch-copper);
+body,
+.logo,
+.logo small,
+.nav a,
+.header-contact,
+.icon-button,
+.hero h1,
+.hero h1 span,
+.intro-section,
+.intro-section h2 span,
+.section-heading h2,
+.product-info,
+.product-info h3,
+.product-info p,
+.product-info strong,
+.product-enquire,
+.product-enquire:hover,
+.statement,
+.statement > p:not(.eyebrow),
+.footer,
+.footer a,
+.footer-contact,
+.footer-contact .footer-credit,
+.footer-contact .footer-credit a,
+.dialog-copy,
+.dialog-copy h2,
+.dialog-price,
+.dialog-description,
+.spec-list dt,
+.spec-list dd,
+.size-label,
+.size-label span,
+.size-input,
+.micro-note {
   color: #ffffff;
 }
 
-/* Contact icons */
-.header-contact {
-  border-color: var(--stitch-copper);
+.eyebrow,
+.product-count,
+.product-spec,
+.footer > div:first-child > p,
+.footer-contact span {
+  color: #d0d8e2;
 }
 
-.header-contact a:hover {
-  color: var(--stitch-copper);
+.header,
+.header-contact,
+.footer,
+.product-enquire,
+.filter-chip,
+.dialog-close,
+.product-dialog,
+.size-input,
+.spec-list,
+.spec-list div {
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
-/* Footer */
-.footer {
-  background-color: var(--denim-blue);
-  color: var(--warm-white);
+.primary-button,
+.product-number,
+.filter-chip.active,
+.filter-chip:hover {
+  background-color: #ffffff;
+  color: #263B5A;
+  border-color: #ffffff;
 }
 
+.primary-button:hover {
+  background-color: #d0d8e2;
+  color: #263B5A;
+}
+
+.view-product {
+  background-color: #263B5A;
+  color: #ffffff;
+}
+
+.size-input:focus {
+  border-color: #ffffff;
+}
+
+.footer-contact .footer-credit a:hover,
+.nav a:hover,
 .footer a:hover {
-  color: var(--stitch-copper);
+  color: #d0d8e2;
 }
 
-.footer-credit {
-  color: var(--muted-white);
+/* Keep WhatsApp's recognizable green action button. */
+.floating-whatsapp,
+.whatsapp-button {
+  background-color: #1dbb66;
+  color: #071b10;
 }
 
-.footer-credit a {
-  color: var(--stitch-copper);
-}
-
-/* Copper accent details */
-button,
-a {
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
+.whatsapp-button:hover {
+  background-color: #35d47e;
 }
