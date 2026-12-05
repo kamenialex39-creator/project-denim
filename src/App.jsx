@@ -65,7 +65,7 @@ export default function App() {
       {/* Header */}
       <header className="header">
         <a href="#home" className="logo">
-          PROJECT<span>DENIM</span>
+          PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
         </a>
 
         <div className="header-contact">
@@ -148,15 +148,13 @@ export default function App() {
 
         <div>
           <a href="#home" className="logo footer-logo">
-            PROJECT<span>DENIM</span>
+            PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
           </a>
         </div>
 
         <div className="footer-contact">
 
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`}>
             <Mail size={18} />
             {CONTACT_EMAIL}
           </a>
