@@ -820,4 +820,88 @@ button {
     max-width: 100%;
     font-size: 9px;
   }
+
+  
+/* PROJECTDENIM — DENIM COLOUR THEME */
+
+:root {
+  --denim-dark: #0F1223;
+  --denim-blue: #1A2539;
+  --denim-light: #263955;
+  --stitch-copper: #A66B3F;
+  --warm-white: #F5F3EF;
+  --muted-white: #C5C5C8;
 }
+
+/* Main website */
+body {
+  background-color: var(--denim-dark);
+  color: var(--warm-white);
+}
+
+/* Header */
+header {
+  background-color: var(--denim-dark);
+  color: var(--warm-white);
+}
+
+/* Product section */
+.products-section {
+  background-color: var(--denim-dark);
+  color: var(--warm-white);
+}
+
+/* Product cards */
+.product-info {
+  background-color: var(--denim-blue);
+  color: var(--warm-white);
+}
+
+.product-info h3 {
+  color: var(--warm-white);
+}
+
+/* Product enquiry links */
+.product-enquire {
+  color: var(--warm-white);
+  border-color: var(--stitch-copper);
+}
+
+.product-enquire:hover {
+  background-color: var(--stitch-copper);
+  color: #ffffff;
+}
+
+/* Contact icons */
+.header-contact {
+  border-color: var(--stitch-copper);
+}
+
+.header-contact a:hover {
+  color: var(--stitch-copper);
+}
+
+/* Footer */
+.footer {
+  background-color: var(--denim-blue);
+  color: var(--warm-white);
+}
+
+.footer a:hover {
+  color: var(--stitch-copper);
+}
+
+.footer-credit {
+  color: var(--muted-white);
+}
+
+.footer-credit a {
+  color: var(--stitch-copper);
+}
+
+/* Copper accent details */
+button,
+a {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
