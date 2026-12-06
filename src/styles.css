@@ -1059,3 +1059,16 @@ body,
   .pd-ai-panel { right: 10px; bottom: 10px; width: calc(100vw - 20px); height: min(650px, calc(100dvh - 20px)); border-radius: 14px; }
   .pd-ai-launcher { right: 15px; bottom: 82px; }
 }
+
+/* AI assistant API error state */
+.pd-ai-error {
+  margin-left: 32px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 190, 120, .35);
+  border-radius: 9px;
+  background: rgba(120, 65, 25, .22);
+  color: #ffd6b0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.pd-ai-quick-replies button:disabled { opacity: .45; cursor: not-allowed; }
