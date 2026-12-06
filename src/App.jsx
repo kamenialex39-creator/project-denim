@@ -18,7 +18,7 @@ const WHATSAPP_NUMBER = '27681218325';
 const CONTACT_EMAIL = 'simangalisobnd@gmail.com';
 
 // Replace with the official ProjectDenim Instagram URL.
-const INSTAGRAM_URL = 'https://www.instagram.com/';
+const INSTAGRAM_URL = 'https://www.instagram.com/exclusiverarepieces/';
 
 const products = [
   {
