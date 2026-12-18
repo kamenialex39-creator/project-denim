@@ -18,36 +18,37 @@ const imagePath = (number, extension) =>
 
 const products = [
   {
-    id: 'jorts-camouflage',
-    name: 'JORTS — CAMOUFLAGE EDITION',
-    price: 'R1,200',
-    cover: imagePath(1, 'png'),
+    id: 'jorts-anniversary-edition',
+    name: 'projectDENIM JORTS ANNIVERSARY EDITION',
+    price: 'R1200',
     images: [1, 2, 3, 4, 5, 6].map((n) =>
-      imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
+      imagePath(n, n <= 3 ? 'png' : 'jpg')
     )
   },
   {
-    id: 'jorts-full-black',
-    name: 'JORTS — FULL BLACK EDITION',
+    id: 'jorts-classic',
+    name: 'projectDENIM JORTS CLASSIC',
     price: 'R900',
-    cover: imagePath(7, 'png'),
     images: [7, 8, 9, 10].map((n) =>
-      imagePath(n, [7, 8].includes(n) ? 'png' : 'jpg')
+      imagePath(n, n <= 8 ? 'png' : 'jpg')
     )
   }
 ];
 
 const productWhatsApp = (product) => {
-  const message = `Hello ProjectDenim, I'm interested in the ${product.name} (${product.price}). Please share size availability and ordering details.`;
+  const message = `Hello ProjectDenim, I'm interested in ${product.name} (${product.price}). Please share size availability and ordering details.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
 export default function App() {
-  const [activeSlides, setActiveSlides] = useState({});
+  const [activeImages, setActiveImages] = useState({
+    'jorts-anniversary-edition': 0,
+    'jorts-classic': 0
+  });
 
-  const changeSlide = (product, direction) => {
-    setActiveSlides((current) => {
-      const index = current[product.id] || 0;
+  const changeImage = (product, direction) => {
+    setActiveImages((current) => {
+      const index = current[product.id] ?? 0;
       return {
         ...current,
         [product.id]: (index + direction + product.images.length) % product.images.length
@@ -58,7 +59,7 @@ export default function App() {
   return (
     <div className="site-shell">
       <header className="header">
-        <a href="#home" className="logo">
+        <a href="#home" className="logo" aria-label="ProjectDenim home">
           PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
         </a>
         <div className="header-contact">
@@ -83,37 +84,39 @@ export default function App() {
 
           <div className="product-grid">
             {products.map((product) => {
-              const slideIndex = activeSlides[product.id] || 0;
+              const activeIndex = activeImages[product.id] ?? 0;
               return (
                 <article className="product-card" key={product.id}>
                   <div className="product-image-wrap product-slider">
                     <img
-                      src={product.images[slideIndex]}
-                      alt={`${product.name} — image ${slideIndex + 1}`}
+                      key={product.images[activeIndex]}
+                      src={product.images[activeIndex]}
+                      alt={`${product.name} — image ${activeIndex + 1}`}
                       loading="eager"
+                      onError={(event) => {
+                        event.currentTarget.alt = `Image unavailable: ${product.images[activeIndex]}`;
+                      }}
                     />
                     <button
                       type="button"
-                      className="product-slide-arrow previous"
-                      onClick={() => changeSlide(product, -1)}
-                      aria-label={`Previous ${product.name} image`}
+                      className="product-slider-arrow previous"
+                      onClick={() => changeImage(product, -1)}
+                      aria-label={`Previous ${product.name} photo`}
                     >
-                      <ChevronLeft size={22} />
+                      <ChevronLeft size={24} />
                     </button>
                     <button
                       type="button"
-                      className="product-slide-arrow next"
-                      onClick={() => changeSlide(product, 1)}
-                      aria-label={`Next ${product.name} image`}
+                      className="product-slider-arrow next"
+                      onClick={() => changeImage(product, 1)}
+                      aria-label={`Next ${product.name} photo`}
                     >
-                      <ChevronRight size={22} />
+                      <ChevronRight size={24} />
                     </button>
-                    <span className="product-slide-count">{slideIndex + 1} / {product.images.length}</span>
                   </div>
 
                   <div className="product-info">
-                    <h3>{product.name}</h3>
-                    <strong className="product-price">{product.price}</strong>
+                    <h3>{product.name} {product.price}</h3>
                   </div>
 
                   <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
