@@ -1289,62 +1289,15 @@ body { min-width: 320px; }
 }
 
 
-/* FINAL JORTS DROP LAYOUT — two products use the full catalogue width */
-.products-section {
-  background: #263B5A !important;
-  min-height: calc(100vh - 86px);
-}
-
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 42px 20px;
-  width: 100%;
-}
-
-.product-card { min-width: 0; }
-
+/* Gallery trigger reliability: keep the product image button above visual layers. */
 .product-image-wrap {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  background: #1d3049;
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.product-image-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.product-info {
-  align-items: center;
-  justify-content: space-between;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.product-info h3 {
-  color: #fff;
-  font-size: clamp(12px, 1.15vw, 16px);
-  font-weight: 800;
-  letter-spacing: .15px;
-  line-height: 1.4;
-}
-
-.product-price {
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-@media (max-width: 650px) {
-  .products-section { padding: 48px 5% 80px; }
-  .product-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-  .product-image-wrap { aspect-ratio: 4 / 5; }
-  .product-info { flex-direction: row; align-items: center; }
-  .product-info h3 { font-size: clamp(14px, 4vw, 18px); }
-  .product-price { font-size: 13px; }
-  .pd-ai-launcher { right: 14px; bottom: 18px; }
+.product-image-wrap > img,
+.product-image-wrap > .view-product {
+  pointer-events: none;
 }
