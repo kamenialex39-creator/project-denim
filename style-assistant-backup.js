@@ -1,11 +1,17 @@
 
 const PRODUCTS = [
-  { id: 'monarch-gilet', name: 'MONARCH GILET', category: 'gilet' },
-  { id: 'form-01-jacket', name: 'FORM 01 JACKET', category: 'jacket' },
-  { id: 'project-gilet', name: 'PROJECT GILET', category: 'gilet' },
-  { id: 'fieldwork-01-jacket', name: 'FIELDWORK 01 JACKET', category: 'jacket' },
-  { id: 'project-mini-bag', name: 'PROJECT MINI BAG', category: 'bag' },
-  { id: 'project-hobo-bag', name: 'PROJECT HOBO BAG', category: 'bag' }
+  {
+    id: 'jorts-camouflage-edition',
+    name: 'JORTS — CAMOUFLAGE EDITION',
+    category: 'jorts',
+    price: 1200
+  },
+  {
+    id: 'jorts-full-black-edition',
+    name: 'JORTS — FULL BLACK EDITION',
+    category: 'jorts',
+    price: 900
+  }
 ];
 
 const INSTRUCTIONS = `
@@ -18,19 +24,26 @@ YOUR PURPOSE:
 1. Discover what clothing styles customers like.
 2. Ask natural questions about their preferences.
 3. Recommend relevant ProjectDenim products.
-4. Help customers explore the collection.
+4. Help customers explore the current collection.
 5. Encourage enquiries without pressuring customers.
 
-PRODUCTS:
-${PRODUCTS.map(p => `${p.id}: ${p.name} (${p.category})`).join('\n')}
+CURRENT COLLECTION:
+${PRODUCTS.map(p => `${p.id}: ${p.name} — R${p.price.toLocaleString('en-ZA')} (${p.category})`).join('\\n')}
+
+PRODUCT DETAILS:
+- JORTS — CAMOUFLAGE EDITION: R1,200. Black denim jorts with camouflage pocket detailing.
+  Product gallery: images 1–6.
+- JORTS — FULL BLACK EDITION: R900. Full black denim jorts.
+  Product gallery: images 7–10.
 
 RULES:
-- Recommend ONLY products from the catalogue.
-- Return no more than 3 product IDs.
-- Jackets: FORM 01 JACKET and FIELDWORK 01 JACKET.
-- Gilets: MONARCH GILET and PROJECT GILET.
-- Bags: PROJECT MINI BAG and PROJECT HOBO BAG.
-- Never invent prices, sizes, stock or fabric details.
+- Recommend ONLY products from the current catalogue above.
+- Return no more than 2 product IDs.
+- Recommend the Camouflage Edition when customers prefer standout camouflage pocket detailing.
+- Recommend the Full Black Edition when customers prefer a clean, all-black look.
+- You may recommend both editions when the customer is comparing styles.
+- Prices are confirmed: Camouflage Edition R1,200; Full Black Edition R900.
+- Do not invent sizes, stock levels, delivery fees, fabric composition or other product specifications.
 - If information is unavailable, direct customers to WhatsApp.
 - Ask one useful follow-up question when appropriate.
 - Keep conversations natural, friendly and concise.
@@ -157,7 +170,7 @@ export default async function handler(req, res) {
       ...new Set(
         (parsed.productIds || []).filter(id => allowed.has(id))
       )
-    ].slice(0, 3);
+    ].slice(0, 2);
 
     return send(res, 200, {
       reply: String(parsed.reply || '').slice(0, 700),
