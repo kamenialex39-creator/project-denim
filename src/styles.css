@@ -1325,3 +1325,17 @@ body, .logo, .header-contact, .section-heading h2, .product-info,
   .product-grid { grid-template-columns: 1fr; gap: 32px; }
   .product-info h3 { font-size: 12px; }
 }
+
+
+/* Smaller, less intrusive Style Assistant launcher */
+.pd-ai-launcher {
+  gap: 7px;
+  padding: 9px 12px;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+.pd-ai-launcher svg { width: 16px; height: 16px; }
+@media (max-width: 520px) {
+  .pd-ai-launcher { right: 12px; bottom: 76px; padding: 8px 11px; gap: 6px; font-size: 7px; }
+  .pd-ai-launcher svg { width: 15px; height: 15px; }
+}
