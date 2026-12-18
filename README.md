@@ -1,70 +1,26 @@
-# projectDENIM — JORTS ANNIVERSARY EDITION
+PROJECTDENIM — JORTS ANNIVERSARY EDITION
 
-ProjectDenim is a React + Vite e-commerce product showcase for a South African denim and urban fashion brand.
+Replace these files in your GitHub repository:
+- src/App.jsx
+- src/styles.css
 
-## Current Launch
+Keep this existing file unchanged:
+- src/ProjectDenimAssistant.jsx
 
-**Collection:** JORTS — ANNIVERSARY EDITION
+The updated page keeps the original navy-blue catalogue layout and removes the old six sample products and the black editorial/hero sections. It displays the Jorts Anniversary Edition as one product, with no price, a WhatsApp enquiry link, and a 10-photo gallery.
 
-This launch introduces a dedicated Jorts collection featuring black denim designs, camouflage detailing, premium stitching and anniversary-inspired styling.
+The App.jsx expects these image files to remain in public/images/jorts/:
+- jorts-01.png
+- jorts-02.png
+- jorts-03.png
+- jorts-04.jpg
+- jorts-05.jpg
+- jorts-06.jpg
+- jorts-07.png
+- jorts-08.png
+- jorts-09.jpg
+- jorts-10.jpg
 
-## Product Gallery
+Do not upload the images again if those exact files are already in the repository. The gallery uses these public paths directly.
 
-The Jorts collection uses 10 product images stored in:
-
-`public/images/jorts/`
-
-Image naming convention:
-
-- `jorts-01.png`
-- `jorts-02.png`
-- `jorts-03.png`
-- `jorts-04.jpg`
-- `jorts-05.jpg`
-- `jorts-06.jpg`
-- `jorts-07.png`
-- `jorts-08.png`
-- `jorts-09.jpg`
-- `jorts-10.jpg`
-
-## Contact Configuration
-
-The WhatsApp number and contact email are configured in `src/App.jsx`.
-
-- WhatsApp: +27 68 121 8325
-- Email: simangalisobnd@gmail.com
-
-Product enquiries should open WhatsApp with the selected product details pre-filled.
-
-## Pricing
-
-Product prices are intentionally omitted for the current launch.
-
-## Run Locally
-
-```bash
-npm install
-npm run dev
-```
-
-## Build
-
-```bash
-npm run build
-```
-
-## Before Publishing
-
-- Confirm all 10 Jorts images load correctly.
-- Check the product gallery and image navigation.
-- Test WhatsApp enquiry links.
-- Verify mobile and desktop layouts.
-- Confirm no previous collection products appear in the new launch.
-- Confirm that no prices are displayed.
-- Test the production build before deployment.
-
-## Deployment
-
-The project is hosted on Vercel and connected to GitHub. Changes committed to the production branch should trigger a deployment.
-
-**Launch identity:** projectDENIM — JORTS ANNIVERSARY EDITION
+After replacing the two source files, commit the changes and let Vercel redeploy. Check that all ten image filenames and extensions match exactly, including uppercase/lowercase letters.
