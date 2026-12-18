@@ -19,8 +19,8 @@ const imagePath = (number, extension) =>
 const products = [
   {
     id: 'jorts-camouflage',
-    name: 'JORTS — CAMOUFLAGE EDITION',
-    price: 'R1,200',
+    name: 'projectDENIM JORTS ANNIVERSARY EDITION R1200',
+    price: 'R1200',
     cover: imagePath(1, 'png'),
     images: [1, 2, 3, 4, 5, 6].map((n) =>
       imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
@@ -28,7 +28,7 @@ const products = [
   },
   {
     id: 'jorts-full-black',
-    name: 'JORTS — FULL BLACK EDITION',
+    name: 'projectDENIM JORTS CLASSIC R900',
     price: 'R900',
     cover: imagePath(7, 'png'),
     images: [7, 8, 9, 10].map((n) =>
@@ -101,15 +101,7 @@ export default function App() {
                 <button
                   type="button"
                   className="product-image-wrap"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    openGallery(product);
-                  }}
-                  onPointerUp={(event) => {
-                    // Safari fallback: activate the gallery on pointer release.
-                    if (event.pointerType === 'touch') openGallery(product);
-                  }}
+                  onClick={() => openGallery(product)}
                   aria-label={`View ${product.name} gallery`}
                 >
                   <img src={product.cover} alt={product.name} loading="eager" />
@@ -120,7 +112,6 @@ export default function App() {
 
                 <div className="product-info">
                   <h3>{product.name}</h3>
-                  <strong className="product-price">{product.price}</strong>
                 </div>
 
                 <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
@@ -156,7 +147,6 @@ export default function App() {
               <div>
                 <p className="eyebrow">PROJECTDENIM / ANNIVERSARY EDITION</p>
                 <h2>{gallery.name} — {gallery.images.length} IMAGES</h2>
-                <p className="product-price">{gallery.price}</p>
               </div>
               <button type="button" onClick={closeGallery} aria-label="Close gallery">×</button>
             </div>
