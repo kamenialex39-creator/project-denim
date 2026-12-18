@@ -1,55 +1,80 @@
-import { useState } from 'react';
-import { MessageCircle, Mail, Instagram, ArrowUpRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  MessageCircle,
+  Mail,
+  Instagram,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
 import ProjectDenimAssistant from './ProjectDenimAssistant.jsx';
 
 const WHATSAPP_NUMBER = '27681218325';
 const CONTACT_EMAIL = 'simangalisobnd@gmail.com';
 const INSTAGRAM_URL = 'https://www.instagram.com/exclusiverarepieces/';
 
-// The ten approved Jorts Anniversary Edition photographs in public/images/jorts/.
-const jortsImages = [
-  '/images/jorts/jorts-01.png',
-  '/images/jorts/jorts-02.png',
-  '/images/jorts/jorts-03.png',
-  '/images/jorts/jorts-04.jpg',
-  '/images/jorts/jorts-05.jpg',
-  '/images/jorts/jorts-06.jpg',
-  '/images/jorts/jorts-07.png',
-  '/images/jorts/jorts-08.png',
-  '/images/jorts/jorts-09.jpg',
-  '/images/jorts/jorts-10.jpg'
+const imagePath = (number, extension) =>
+  `/images/jorts/jorts-${String(number).padStart(2, '0')}.${extension}`;
+
+const products = [
+  {
+    id: 'jorts-camouflage',
+    name: 'JORTS — CAMOUFLAGE EDITION',
+    price: 'R1,200',
+    cover: imagePath(1, 'png'),
+    images: [1, 2, 3, 4, 5, 6].map((n) =>
+      imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
+    )
+  },
+  {
+    id: 'jorts-full-black',
+    name: 'JORTS — FULL BLACK EDITION',
+    price: 'R900',
+    cover: imagePath(7, 'png'),
+    images: [7, 8, 9, 10].map((n) =>
+      imagePath(n, [7, 8].includes(n) ? 'png' : 'jpg')
+    )
+  }
 ];
 
-const product = {
-  id: 'jorts-anniversary-edition',
-  name: 'JORTS — ANNIVERSARY EDITION',
-  image: jortsImages[0]
-};
-
-const productWhatsApp = () => {
-  const message = `Hello ProjectDenim, I'm interested in the ${product.name}. Please share more information about sizing and availability.`;
+const productWhatsApp = (product) => {
+  const message = `Hello ProjectDenim, I'm interested in the ${product.name} (${product.price}). Please share size availability and ordering details.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
 export default function App() {
-  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [gallery, setGallery] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
 
-  const openGallery = () => {
+  const openGallery = (product) => {
+    setGallery(product);
     setActiveImage(0);
-    setGalleryOpen(true);
   };
+  const closeGallery = () => setGallery(null);
 
-  const showPrevious = () => setActiveImage((current) => (current - 1 + jortsImages.length) % jortsImages.length);
-  const showNext = () => setActiveImage((current) => (current + 1) % jortsImages.length);
+  useEffect(() => {
+    if (!gallery) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeGallery();
+      if (event.key === 'ArrowRight') {
+        setActiveImage((index) => (index + 1) % gallery.images.length);
+      }
+      if (event.key === 'ArrowLeft') {
+        setActiveImage((index) =>
+          (index - 1 + gallery.images.length) % gallery.images.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [gallery]);
 
   return (
     <div className="site-shell">
       <header className="header">
-        <a href="#home" className="logo" aria-label="ProjectDenim home">
-          PROJECT<span>DENIM</span>
+        <a href="#home" className="logo">
+          PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
         </a>
-
         <div className="header-contact">
           <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" aria-label="WhatsApp ProjectDenim">
             <MessageCircle size={19} />
@@ -67,31 +92,43 @@ export default function App() {
         <section className="products-section" id="collection">
           <div className="section-heading">
             <h2>OUR PRODUCTS</h2>
-            <span className="product-count">01 PRODUCT</span>
+            <span className="product-count">02 PRODUCTS</span>
           </div>
 
           <div className="product-grid">
-            <article className="product-card" key={product.id}>
-              <button className="product-image-wrap" type="button" onClick={openGallery} aria-label="View all 10 Jorts Anniversary Edition images">
-                <img src={product.image} alt={product.name} loading="eager" />
-                <span className="view-product">VIEW 10 IMAGES <ArrowUpRight size={14} /></span>
-              </button>
+            {products.map((product) => (
+              <article className="product-card" key={product.id}>
+                <button
+                  type="button"
+                  className="product-image-wrap"
+                  onClick={() => openGallery(product)}
+                  aria-label={`View ${product.name} gallery`}
+                >
+                  <img src={product.cover} alt={product.name} loading="eager" />
+                  <span className="view-product">
+                    VIEW {product.images.length} IMAGES <ArrowUpRight size={15} />
+                  </span>
+                </button>
 
-              <div className="product-info">
-                <h3>{product.name}</h3>
-              </div>
+                <div className="product-info">
+                  <h3>{product.name}</h3>
+                  <strong className="product-price">{product.price}</strong>
+                </div>
 
-              <a className="product-enquire" href={productWhatsApp()} target="_blank" rel="noreferrer">
-                ENQUIRE ON WHATSAPP <ArrowUpRight size={16} />
-              </a>
-            </article>
+                <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
+                  ENQUIRE ON WHATSAPP <ArrowUpRight size={16} />
+                </a>
+              </article>
+            ))}
           </div>
         </section>
       </main>
 
       <footer className="footer" id="contact">
         <div>
-          <a href="#home" className="logo footer-logo">PROJECT<span>DENIM</span></a>
+          <a href="#home" className="logo footer-logo">
+            PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
+          </a>
         </div>
         <div className="footer-contact">
           <a href={`mailto:${CONTACT_EMAIL}`}><Mail size={18} />{CONTACT_EMAIL}</a>
@@ -104,28 +141,32 @@ export default function App() {
         </div>
       </footer>
 
-      {galleryOpen && (
-        <div className="jorts-gallery-backdrop" role="dialog" aria-modal="true" aria-label="Jorts Anniversary Edition gallery" onClick={() => setGalleryOpen(false)}>
-          <div className="jorts-gallery" onClick={(event) => event.stopPropagation()}>
-            <div className="jorts-gallery-header">
+      {gallery && (
+        <div className="gallery-backdrop" role="dialog" aria-modal="true" aria-label={`${gallery.name} image gallery`} onClick={closeGallery}>
+          <div className="gallery-panel" onClick={(event) => event.stopPropagation()}>
+            <div className="gallery-heading">
               <div>
-                <span>PROJECTDENIM / ANNIVERSARY EDITION</span>
-                <h2>JORTS — 10 IMAGES</h2>
+                <p className="eyebrow">PROJECTDENIM / ANNIVERSARY EDITION</p>
+                <h2>{gallery.name} — {gallery.images.length} IMAGES</h2>
+                <p className="product-price">{gallery.price}</p>
               </div>
-              <button className="jorts-gallery-close" type="button" onClick={() => setGalleryOpen(false)} aria-label="Close gallery"><X size={22} /></button>
+              <button type="button" onClick={closeGallery} aria-label="Close gallery">×</button>
             </div>
 
-            <div className="jorts-gallery-stage">
-              <button className="jorts-gallery-arrow previous" type="button" onClick={showPrevious} aria-label="Previous image"><ChevronLeft size={25} /></button>
-              <img src={jortsImages[activeImage]} alt={`${product.name} view ${activeImage + 1}`} />
-              <button className="jorts-gallery-arrow next" type="button" onClick={showNext} aria-label="Next image"><ChevronRight size={25} /></button>
-              <span className="jorts-gallery-counter">{String(activeImage + 1).padStart(2, '0')} / 10</span>
+            <div className="gallery-main">
+              <button className="gallery-arrow" type="button" onClick={() => setActiveImage((i) => (i - 1 + gallery.images.length) % gallery.images.length)} aria-label="Previous image">
+                <ChevronLeft />
+              </button>
+              <img src={gallery.images[activeImage]} alt={`${gallery.name} view ${activeImage + 1}`} />
+              <button className="gallery-arrow" type="button" onClick={() => setActiveImage((i) => (i + 1) % gallery.images.length)} aria-label="Next image">
+                <ChevronRight />
+              </button>
             </div>
 
-            <div className="jorts-gallery-thumbnails">
-              {jortsImages.map((image, index) => (
-                <button key={image} type="button" className={activeImage === index ? 'active' : ''} onClick={() => setActiveImage(index)} aria-label={`Show image ${index + 1}`}>
-                  <img src={image} alt="" loading="lazy" />
+            <div className="gallery-thumbnails">
+              {gallery.images.map((image, index) => (
+                <button type="button" key={image} className={activeImage === index ? 'active' : ''} onClick={() => setActiveImage(index)} aria-label={`Show image ${index + 1}`}>
+                  <img src={image} alt="" />
                 </button>
               ))}
             </div>
