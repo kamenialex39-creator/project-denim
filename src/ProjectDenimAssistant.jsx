@@ -4,28 +4,37 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 
-import monarch from './assets/product-1.webp';
-import form01 from './assets/product-2.webp';
-import projectGilet from './assets/product-3.webp';
-import fieldwork from './assets/product-4.webp';
-import miniBag from './assets/product-5.webp';
-import hoboBag from './assets/product-6.webp';
 
 const WHATSAPP_NUMBER = '27681218325';
 
 const products = [
-  { id: 'monarch-gilet', name: 'MONARCH GILET', image: monarch, type: 'Gilet' },
-  { id: 'form-01-jacket', name: 'FORM 01 JACKET', image: form01, type: 'Jacket' },
-  { id: 'project-gilet', name: 'PROJECT GILET', image: projectGilet, type: 'Gilet' },
-  { id: 'fieldwork-01-jacket', name: 'FIELDWORK 01 JACKET', image: fieldwork, type: 'Jacket' },
-  { id: 'project-mini-bag', name: 'PROJECT MINI BAG', image: miniBag, type: 'Bag' },
-  { id: 'project-hobo-bag', name: 'PROJECT HOBO BAG', image: hoboBag, type: 'Bag' }
+  {
+    id: 'jorts-camouflage-edition',
+    name: 'JORTS — CAMOUFLAGE EDITION',
+    image: '/images/jorts/jorts-01.png',
+    type: 'Jorts',
+    price: 1200,
+    description: 'Black denim jorts with camouflage pocket detailing.'
+  },
+  {
+    id: 'jorts-full-black-edition',
+    name: 'JORTS — FULL BLACK EDITION',
+    image: '/images/jorts/jorts-07.png',
+    type: 'Jorts',
+    price: 900,
+    description: 'A clean, full-black denim jorts edition.'
+  }
 ];
 
-const quickReplies = ['Denim jackets', 'Gilets', 'Bags', 'Just exploring'];
+const quickReplies = [
+  'Show me the camouflage edition',
+  'I prefer the full black edition',
+  'Compare both editions',
+  'What sizes are available?'
+];
 
 const productWhatsApp = (product) => {
-  const message = `Hello ProjectDenim, I'm interested in the ${product.name}. Please share more information.`;
+  const message = `Hello ProjectDenim, I'm interested in the ${product.name} (R${product.price.toLocaleString('en-ZA')}). Please share more information.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
@@ -36,7 +45,7 @@ function ProjectDenimAssistant() {
     {
       id: 1,
       from: 'assistant',
-      text: "Hey, welcome to ProjectDenim. Have you spotted a piece or style that caught your eye?"
+      text: "Welcome to ProjectDenim. You're viewing our JORTS Anniversary Edition. Are you drawn to the Camouflage Edition or the Full Black Edition?"
     }
   ]);
   const [recommended, setRecommended] = useState([]);
@@ -140,7 +149,7 @@ function ProjectDenimAssistant() {
     setMessages([{
       id: Date.now(),
       from: 'assistant',
-      text: "Hey, welcome to ProjectDenim. Have you spotted a piece or style that caught your eye?"
+      text: "Welcome to ProjectDenim. You're viewing our JORTS Anniversary Edition. Are you drawn to the Camouflage Edition or the Full Black Edition?"
     }]);
     setRecommended([]);
     setApiError('');
@@ -176,8 +185,8 @@ function ProjectDenimAssistant() {
           </header>
 
           <div className="pd-ai-welcome">
-            <span><Sparkles size={13} /> PERSONAL STYLE DISCOVERY</span>
-            <p>Find the piece that feels like you.</p>
+            <span><Sparkles size={13} /> ANNIVERSARY EDITION · NEW DROP</span>
+            <p>Find your JORTS edition.</p>
           </div>
 
           <div className="pd-ai-messages" aria-live="polite">
@@ -209,7 +218,7 @@ function ProjectDenimAssistant() {
                     <img src={product.image} alt={product.name} />
                     <span>
                       <strong>{product.name}</strong>
-                      <small>ASK ABOUT THIS PIECE <ArrowUpRight size={12} /></small>
+                      <small>R{product.price.toLocaleString('en-ZA')} · ASK ABOUT THIS PIECE <ArrowUpRight size={12} /></small>
                     </span>
                   </a>
                 ))}
@@ -230,7 +239,7 @@ function ProjectDenimAssistant() {
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Tell me what caught your eye..."
+              placeholder="Ask about the JORTS editions..."
               aria-label="Message the style assistant"
               disabled={typing}
               maxLength={1000}
