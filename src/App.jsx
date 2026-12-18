@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   MessageCircle,
   Mail,
@@ -19,8 +19,8 @@ const imagePath = (number, extension) =>
 const products = [
   {
     id: 'jorts-camouflage',
-    name: 'projectDENIM JORTS ANNIVERSARY EDITION R1200',
-    price: 'R1200',
+    name: 'JORTS — CAMOUFLAGE EDITION',
+    price: 'R1,200',
     cover: imagePath(1, 'png'),
     images: [1, 2, 3, 4, 5, 6].map((n) =>
       imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
@@ -28,7 +28,7 @@ const products = [
   },
   {
     id: 'jorts-full-black',
-    name: 'projectDENIM JORTS CLASSIC R900',
+    name: 'JORTS — FULL BLACK EDITION',
     price: 'R900',
     cover: imagePath(7, 'png'),
     images: [7, 8, 9, 10].map((n) =>
@@ -43,31 +43,17 @@ const productWhatsApp = (product) => {
 };
 
 export default function App() {
-  const [gallery, setGallery] = useState(null);
-  const [activeImage, setActiveImage] = useState(0);
+  const [activeSlides, setActiveSlides] = useState({});
 
-  const openGallery = (product) => {
-    setGallery(product);
-    setActiveImage(0);
+  const changeSlide = (product, direction) => {
+    setActiveSlides((current) => {
+      const index = current[product.id] || 0;
+      return {
+        ...current,
+        [product.id]: (index + direction + product.images.length) % product.images.length
+      };
+    });
   };
-  const closeGallery = () => setGallery(null);
-
-  useEffect(() => {
-    if (!gallery) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') closeGallery();
-      if (event.key === 'ArrowRight') {
-        setActiveImage((index) => (index + 1) % gallery.images.length);
-      }
-      if (event.key === 'ArrowLeft') {
-        setActiveImage((index) =>
-          (index - 1 + gallery.images.length) % gallery.images.length
-        );
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [gallery]);
 
   return (
     <div className="site-shell">
@@ -96,29 +82,46 @@ export default function App() {
           </div>
 
           <div className="product-grid">
-            {products.map((product) => (
-              <article className="product-card" key={product.id}>
-                <button
-                  type="button"
-                  className="product-image-wrap"
-                  onClick={() => openGallery(product)}
-                  aria-label={`View ${product.name} gallery`}
-                >
-                  <img src={product.cover} alt={product.name} loading="eager" />
-                  <span className="view-product">
-                    VIEW {product.images.length} IMAGES <ArrowUpRight size={15} />
-                  </span>
-                </button>
+            {products.map((product) => {
+              const slideIndex = activeSlides[product.id] || 0;
+              return (
+                <article className="product-card" key={product.id}>
+                  <div className="product-image-wrap product-slider">
+                    <img
+                      src={product.images[slideIndex]}
+                      alt={`${product.name} — image ${slideIndex + 1}`}
+                      loading="eager"
+                    />
+                    <button
+                      type="button"
+                      className="product-slide-arrow previous"
+                      onClick={() => changeSlide(product, -1)}
+                      aria-label={`Previous ${product.name} image`}
+                    >
+                      <ChevronLeft size={22} />
+                    </button>
+                    <button
+                      type="button"
+                      className="product-slide-arrow next"
+                      onClick={() => changeSlide(product, 1)}
+                      aria-label={`Next ${product.name} image`}
+                    >
+                      <ChevronRight size={22} />
+                    </button>
+                    <span className="product-slide-count">{slideIndex + 1} / {product.images.length}</span>
+                  </div>
 
-                <div className="product-info">
-                  <h3>{product.name}</h3>
-                </div>
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <strong className="product-price">{product.price}</strong>
+                  </div>
 
-                <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
-                  ENQUIRE ON WHATSAPP <ArrowUpRight size={16} />
-                </a>
-              </article>
-            ))}
+                  <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
+                    ENQUIRE ON WHATSAPP <ArrowUpRight size={16} />
+                  </a>
+                </article>
+              );
+            })}
           </div>
         </section>
       </main>
@@ -139,38 +142,6 @@ export default function App() {
           </span>
         </div>
       </footer>
-
-      {gallery && (
-        <div className="gallery-backdrop" role="dialog" aria-modal="true" aria-label={`${gallery.name} image gallery`} onClick={closeGallery}>
-          <div className="gallery-panel" onClick={(event) => event.stopPropagation()}>
-            <div className="gallery-heading">
-              <div>
-                <p className="eyebrow">PROJECTDENIM / ANNIVERSARY EDITION</p>
-                <h2>{gallery.name} — {gallery.images.length} IMAGES</h2>
-              </div>
-              <button type="button" onClick={closeGallery} aria-label="Close gallery">×</button>
-            </div>
-
-            <div className="gallery-main">
-              <button className="gallery-arrow" type="button" onClick={() => setActiveImage((i) => (i - 1 + gallery.images.length) % gallery.images.length)} aria-label="Previous image">
-                <ChevronLeft />
-              </button>
-              <img src={gallery.images[activeImage]} alt={`${gallery.name} view ${activeImage + 1}`} />
-              <button className="gallery-arrow" type="button" onClick={() => setActiveImage((i) => (i + 1) % gallery.images.length)} aria-label="Next image">
-                <ChevronRight />
-              </button>
-            </div>
-
-            <div className="gallery-thumbnails">
-              {gallery.images.map((image, index) => (
-                <button type="button" key={image} className={activeImage === index ? 'active' : ''} onClick={() => setActiveImage(index)} aria-label={`Show image ${index + 1}`}>
-                  <img src={image} alt="" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
 
       <ProjectDenimAssistant />
     </div>
