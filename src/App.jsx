@@ -21,7 +21,7 @@ const products = [
     id: 'jorts-anniversary',
     name: 'projectDENIM JORTS ANNIVERSARY EDITION R1200',
     cover: imagePath(1, 'png'),
-    images: [1, 2, 3, 4, 5, 6].map((n) =>
+    images: [1, 2, 3, 4, 6].map((n) =>
       imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
     )
   },
@@ -29,7 +29,7 @@ const products = [
     id: 'jorts-classic',
     name: 'projectDENIM JORTS CLASSIC R900',
     cover: imagePath(7, 'png'),
-    images: [7, 8, 9, 10].map((n) =>
+    images: [7, 8, 9, 10, 5].map((n) =>
       imagePath(n, [7, 8].includes(n) ? 'png' : 'jpg')
     )
   }
