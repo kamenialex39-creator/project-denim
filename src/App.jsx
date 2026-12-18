@@ -3,7 +3,9 @@ import {
   MessageCircle,
   Mail,
   Instagram,
-  ArrowUpRight
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import ProjectDenimAssistant from './ProjectDenimAssistant.jsx';
 
@@ -16,45 +18,94 @@ const imagePath = (number, extension) =>
 
 const products = [
   {
-    id: 'jorts-anniversary-edition',
-    name: 'projectDENIM JORTS ANNIVERSARY EDITION',
-    price: 'R1200',
+    id: 'jorts-anniversary',
+    name: 'projectDENIM JORTS ANNIVERSARY EDITION R1200',
+    cover: imagePath(1, 'png'),
     images: [1, 2, 3, 4, 5, 6].map((n) =>
-      imagePath(n, n <= 3 ? 'png' : 'jpg')
+      imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
     )
   },
   {
     id: 'jorts-classic',
-    name: 'projectDENIM JORTS CLASSIC',
-    price: 'R900',
+    name: 'projectDENIM JORTS CLASSIC R900',
+    cover: imagePath(7, 'png'),
     images: [7, 8, 9, 10].map((n) =>
-      imagePath(n, n <= 8 ? 'png' : 'jpg')
+      imagePath(n, [7, 8].includes(n) ? 'png' : 'jpg')
     )
   }
 ];
 
 const productWhatsApp = (product) => {
-  const message = `Hello ProjectDenim, I'm interested in ${product.name} (${product.price}). Please share size availability and ordering details.`;
+  const message = `Hello ProjectDenim, I'm interested in the ${product.name}. Please share size availability and ordering details.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
-export default function App() {
-  const [activeImages, setActiveImages] = useState({
-    'jorts-anniversary-edition': 0,
-    'jorts-classic': 0
-  });
-  const touchStartX = useRef({});
+function ProductCard({ product }) {
+  const [activeImage, setActiveImage] = useState(0);
+  const touchStartX = useRef(0);
 
-  const changeImage = (product, direction) => {
-    setActiveImages((current) => {
-      const index = current[product.id] ?? 0;
-      return {
-        ...current,
-        [product.id]: (index + direction + product.images.length) % product.images.length
-      };
-    });
+  const previous = () => {
+    setActiveImage((current) => (current - 1 + product.images.length) % product.images.length);
+  };
+  const next = () => {
+    setActiveImage((current) => (current + 1) % product.images.length);
+  };
+  const onTouchStart = (event) => {
+    touchStartX.current = event.touches[0].clientX;
+  };
+  const onTouchEnd = (event) => {
+    const distance = event.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(distance) > 40) distance < 0 ? next() : previous();
   };
 
+  return (
+    <article className="product-card" key={product.id}>
+      <div
+        className="product-image-wrap product-carousel"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        aria-label={`${product.name} image carousel`}
+      >
+        <img
+          key={product.images[activeImage]}
+          src={product.images[activeImage]}
+          alt={`${product.name}, image ${activeImage + 1} of ${product.images.length}`}
+          loading="eager"
+          draggable="false"
+        />
+        <button className="floating-arrow previous" type="button" onClick={previous} aria-label={`Previous ${product.name} image`}>
+          <ChevronLeft size={31} strokeWidth={2.1} />
+        </button>
+        <button className="floating-arrow next" type="button" onClick={next} aria-label={`Next ${product.name} image`}>
+          <ChevronRight size={31} strokeWidth={2.1} />
+        </button>
+      </div>
+
+      <div className="carousel-dots" role="group" aria-label={`${product.name} image selection`}>
+        {product.images.map((image, index) => (
+          <button
+            key={image}
+            type="button"
+            className={`carousel-dot${activeImage === index ? ' active' : ''}`}
+            onClick={() => setActiveImage(index)}
+            aria-label={`Show image ${index + 1} of ${product.images.length}`}
+            aria-current={activeImage === index ? 'true' : undefined}
+          />
+        ))}
+      </div>
+
+      <div className="product-info">
+        <h3>{product.name}</h3>
+      </div>
+
+      <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
+        ENQUIRE ON WHATSAPP <ArrowUpRight size={16} />
+      </a>
+    </article>
+  );
+}
+
+export default function App() {
   return (
     <div className="site-shell">
       <header className="header">
@@ -80,60 +131,8 @@ export default function App() {
             <h2>OUR PRODUCTS</h2>
             <span className="product-count">02 PRODUCTS</span>
           </div>
-
           <div className="product-grid">
-            {products.map((product) => {
-              const activeIndex = activeImages[product.id] ?? 0;
-              return (
-                <article className="product-card" key={product.id}>
-                  <div
-                    className="product-image-wrap product-slider"
-                    onTouchStart={(event) => {
-                      touchStartX.current[product.id] = event.changedTouches[0].clientX;
-                    }}
-                    onTouchEnd={(event) => {
-                      const startX = touchStartX.current[product.id];
-                      const endX = event.changedTouches[0].clientX;
-                      const distance = endX - startX;
-                      if (Number.isFinite(startX) && Math.abs(distance) > 45) {
-                        changeImage(product, distance < 0 ? 1 : -1);
-                      }
-                      delete touchStartX.current[product.id];
-                    }}
-                  >
-                    <img
-                      key={product.images[activeIndex]}
-                      src={product.images[activeIndex]}
-                      alt={`${product.name} — image ${activeIndex + 1}`}
-                      loading="eager"
-                      onError={(event) => {
-                        event.currentTarget.alt = `Image unavailable: ${product.images[activeIndex]}`;
-                      }}
-                    />
-                  </div>
-                  <div className="product-slider-dots" role="group" aria-label={`${product.name} image navigation`}>
-                    {product.images.map((image, index) => (
-                      <button
-                        key={image}
-                        type="button"
-                        className={`product-slider-dot${activeIndex === index ? ' active' : ''}`}
-                        onClick={() => setActiveImages((current) => ({ ...current, [product.id]: index }))}
-                        aria-label={`Show image ${index + 1} of ${product.images.length}`}
-                        aria-pressed={activeIndex === index}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="product-info">
-                    <h3>{product.name} {product.price}</h3>
-                  </div>
-
-                  <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
-                    ENQUIRE ON WHATSAPP <ArrowUpRight size={16} />
-                  </a>
-                </article>
-              );
-            })}
+            {products.map((product) => <ProductCard product={product} key={product.id} />)}
           </div>
         </section>
       </main>
