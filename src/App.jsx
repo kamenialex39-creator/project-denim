@@ -1,11 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   MessageCircle,
   Mail,
   Instagram,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight
+  ArrowUpRight
 } from 'lucide-react';
 import ProjectDenimAssistant from './ProjectDenimAssistant.jsx';
 
@@ -45,6 +43,7 @@ export default function App() {
     'jorts-anniversary-edition': 0,
     'jorts-classic': 0
   });
+  const touchStartX = useRef({});
 
   const changeImage = (product, direction) => {
     setActiveImages((current) => {
@@ -87,7 +86,21 @@ export default function App() {
               const activeIndex = activeImages[product.id] ?? 0;
               return (
                 <article className="product-card" key={product.id}>
-                  <div className="product-image-wrap product-slider">
+                  <div
+                    className="product-image-wrap product-slider"
+                    onTouchStart={(event) => {
+                      touchStartX.current[product.id] = event.changedTouches[0].clientX;
+                    }}
+                    onTouchEnd={(event) => {
+                      const startX = touchStartX.current[product.id];
+                      const endX = event.changedTouches[0].clientX;
+                      const distance = endX - startX;
+                      if (Number.isFinite(startX) && Math.abs(distance) > 45) {
+                        changeImage(product, distance < 0 ? 1 : -1);
+                      }
+                      delete touchStartX.current[product.id];
+                    }}
+                  >
                     <img
                       key={product.images[activeIndex]}
                       src={product.images[activeIndex]}
@@ -97,22 +110,18 @@ export default function App() {
                         event.currentTarget.alt = `Image unavailable: ${product.images[activeIndex]}`;
                       }}
                     />
-                    <button
-                      type="button"
-                      className="product-slider-arrow previous"
-                      onClick={() => changeImage(product, -1)}
-                      aria-label={`Previous ${product.name} photo`}
-                    >
-                      <ChevronLeft size={24} />
-                    </button>
-                    <button
-                      type="button"
-                      className="product-slider-arrow next"
-                      onClick={() => changeImage(product, 1)}
-                      aria-label={`Next ${product.name} photo`}
-                    >
-                      <ChevronRight size={24} />
-                    </button>
+                  </div>
+                  <div className="product-slider-dots" role="group" aria-label={`${product.name} image navigation`}>
+                    {product.images.map((image, index) => (
+                      <button
+                        key={image}
+                        type="button"
+                        className={`product-slider-dot${activeIndex === index ? ' active' : ''}`}
+                        onClick={() => setActiveImages((current) => ({ ...current, [product.id]: index }))}
+                        aria-label={`Show image ${index + 1} of ${product.images.length}`}
+                        aria-pressed={activeIndex === index}
+                      />
+                    ))}
                   </div>
 
                   <div className="product-info">
