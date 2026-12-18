@@ -1,27 +1,17 @@
-PROJECTDENIM — JORTS TWO-EDITION CATALOGUE UPDATE
+PROJECTDENIM — TWO-PRODUCT JORTS LAYOUT UPDATE
 
-Replace these files in your GitHub repository:
+Replace these files in the GitHub repository:
 - src/App.jsx
 - src/styles.css
 
-This update creates two product cards:
-1. JORTS — CAMOUFLAGE EDITION — R1,200 — gallery images 01–06
-2. JORTS — FULL BLACK EDITION — R900 — gallery images 07–10
+The update keeps the navy-blue catalogue, displays two large product cards in a full-width two-column desktop layout, and stacks them on mobile.
 
-The existing blue catalogue styling is retained. Each card opens its own image gallery with thumbnails and previous/next controls. WhatsApp enquiry messages include the selected edition and price.
+Exact product headings:
+- projectDENIM JORTS ANNIVERSARY EDITION R1200 (images 01–06)
+- projectDENIM JORTS CLASSIC R900 (images 07–10)
 
-IMPORTANT IMAGE PATHS
-The code expects these existing files in public/images/jorts/:
-jorts-01.png
-jorts-02.png
-jorts-03.png
-jorts-04.jpg
-jorts-05.jpg
-jorts-06.jpg
-jorts-07.png
-jorts-08.png
-jorts-09.jpg
-jorts-10.jpg
+Keep these existing files unchanged:
+- src/ProjectDenimAssistant.jsx
+- public/images/jorts/jorts-01.png through jorts-10.jpg (keep each existing extension)
 
-Keep ProjectDenimAssistant.jsx and all ten image files. Do not upload the screenshots as product images.
-After committing both code files, Vercel should redeploy from GitHub.
+After replacing both source files, commit the changes on GitHub. Vercel should redeploy automatically.
