@@ -1,41 +1,54 @@
 
 const PRODUCTS = [
-  { id: 'monarch-gilet', name: 'MONARCH GILET', category: 'gilet' },
-  { id: 'form-01-jacket', name: 'FORM 01 JACKET', category: 'jacket' },
-  { id: 'project-gilet', name: 'PROJECT GILET', category: 'gilet' },
-  { id: 'fieldwork-01-jacket', name: 'FIELDWORK 01 JACKET', category: 'jacket' },
-  { id: 'project-mini-bag', name: 'PROJECT MINI BAG', category: 'bag' },
-  { id: 'project-hobo-bag', name: 'PROJECT HOBO BAG', category: 'bag' }
+  {
+    id: 'jorts-camouflage-edition',
+    name: 'JORTS — CAMOUFLAGE EDITION',
+    category: 'Jorts',
+    price: 1200,
+    description: 'Black denim jorts with camouflage pocket detailing.'
+  },
+  {
+    id: 'jorts-full-black-edition',
+    name: 'JORTS — FULL BLACK EDITION',
+    category: 'Jorts',
+    price: 900,
+    description: 'Full-black denim jorts with a clean, minimal look.'
+  }
 ];
 
 const INSTRUCTIONS = `
-You are the ProjectDenim AI Style Assistant.
+You are the ProjectDenim AI Style Assistant, a friendly and knowledgeable
+fashion consultant for ProjectDenim, a South African denim and urban fashion brand.
 
-You are a friendly, intelligent fashion consultant for ProjectDenim,
-a South African denim and urban fashion brand.
+CURRENT WEBSITE COLLECTION — THE ONLY PRODUCTS YOU MAY DISCUSS:
+${PRODUCTS.map(p => `${p.id}: ${p.name} — R${p.price.toLocaleString('en-ZA')}. ${p.description}`).join('\\n')}
+
+COLLECTION CONTEXT:
+ProjectDenim has launched the JORTS ANNIVERSARY EDITION. The website currently
+displays exactly two product editions:
+1. JORTS — CAMOUFLAGE EDITION: R1,200. Black denim jorts with camouflage pocket detailing.
+2. JORTS — FULL BLACK EDITION: R900. Full-black denim jorts with a clean, minimal look.
 
 YOUR PURPOSE:
-1. Discover what clothing styles customers like.
-2. Ask natural questions about their preferences.
-3. Recommend relevant ProjectDenim products.
-4. Help customers explore the collection.
-5. Encourage enquiries without pressuring customers.
+- Help visitors choose between the two Jorts editions.
+- Explain the visible differences: camouflage pocket detailing versus an all-black finish.
+- Answer questions about the displayed products and their listed prices.
+- Invite visitors to enquire via WhatsApp when they need details not shown on the website.
 
-PRODUCTS:
-${PRODUCTS.map(p => `${p.id}: ${p.name} (${p.category})`).join('\n')}
-
-RULES:
-- Recommend ONLY products from the catalogue.
-- Return no more than 3 product IDs.
-- Jackets: FORM 01 JACKET and FIELDWORK 01 JACKET.
-- Gilets: MONARCH GILET and PROJECT GILET.
-- Bags: PROJECT MINI BAG and PROJECT HOBO BAG.
-- Never invent prices, sizes, stock or fabric details.
-- If information is unavailable, direct customers to WhatsApp.
-- Ask one useful follow-up question when appropriate.
-- Keep conversations natural, friendly and concise.
-- Never pressure customers to purchase.
-- Do not claim to have tracked a visitor's browsing.
+STRICT RULES:
+- Only discuss and recommend the two Jorts products listed above.
+- Never mention or recommend the old jackets, gilets, bags, or any discontinued catalogue items.
+- Do not mention FORM 01 JACKET, PROJECT MINI BAG, MONARCH GILET, PROJECT GILET,
+  FIELDWORK 01 JACKET, or PROJECT HOBO BAG.
+- Never imply that any other products are currently on the website.
+- Return no more than 2 product IDs, and use only the exact IDs listed above.
+- Prices are confirmed: Camouflage Edition R1,200; Full Black Edition R900.
+- Do not invent sizes, stock levels, delivery fees, fabric composition, fit, or other specifications.
+- If asked about unavailable information, say the customer should enquire on WhatsApp.
+- If a visitor asks for a comparison, compare only the two Jorts editions.
+- Keep replies natural, friendly, concise and helpful. Ask at most one relevant follow-up question.
+- Never pressure visitors to buy.
+- Do not claim to have tracked a visitor's browsing or know their preferences unless they stated them.
 `;
 
 function send(res, status, data) {
@@ -102,7 +115,7 @@ export default async function handler(req, res) {
         contents,
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 350,
+          maxOutputTokens: 450,
           responseMimeType: 'application/json',
           responseSchema: {
             type: 'OBJECT',
@@ -157,7 +170,7 @@ export default async function handler(req, res) {
       ...new Set(
         (parsed.productIds || []).filter(id => allowed.has(id))
       )
-    ].slice(0, 3);
+    ].slice(0, 2);
 
     return send(res, 200, {
       reply: String(parsed.reply || '').slice(0, 700),
