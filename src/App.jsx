@@ -110,7 +110,7 @@ export default function App() {
     <div className="site-shell">
       <header className="header">
         <a href="#home" className="logo" aria-label="ProjectDenim home">
-          PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
+          <img src="/projectdenim-logo.png" alt="ProjectDENIM AYCW" style={{ display: 'block', width: '190px', height: 'auto' }} />
         </a>
         <div className="header-contact">
           <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" aria-label="WhatsApp ProjectDenim">
@@ -140,7 +140,7 @@ export default function App() {
       <footer className="footer" id="contact">
         <div>
           <a href="#home" className="logo footer-logo">
-            PROJECT<span style={{ color: '#ffffff' }}>DENIM</span>
+            <img src="/projectdenim-logo.png" alt="ProjectDENIM AYCW" style={{ display: 'block', width: '155px', height: 'auto' }} />
           </a>
         </div>
         <div className="footer-contact">
