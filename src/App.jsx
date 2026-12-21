@@ -10,7 +10,7 @@ import {
 import ProjectDenimAssistant from './ProjectDenimAssistant.jsx';
 
 const WHATSAPP_NUMBER = '27681218325';
-const CONTACT_EMAIL = 'simangalisobnd@gmail.com';
+const CONTACT_EMAIL = 'denim7405d@gmail.com';
 const INSTAGRAM_URL = 'https://www.instagram.com/exclusiverarepieces/';
 
 const imagePath = (number, extension) =>
