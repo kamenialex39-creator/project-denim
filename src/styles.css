@@ -1396,3 +1396,38 @@ body { min-width: 320px; }
   .carousel-dot { width: 8px; height: 8px; min-width: 8px; }
   .product-info h3 { font-size: 12px; }
 }
+
+
+/* PROJECTDENIM — larger footer contact details */
+.footer-contact {
+  gap: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.footer-contact a {
+  gap: 11px;
+}
+.footer-contact a svg {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+}
+.footer-contact .footer-credit {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.8;
+}
+@media (max-width: 650px) {
+  .footer-contact {
+    gap: 13px;
+    font-size: 12px;
+  }
+  .footer-contact a svg {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+  .footer-contact .footer-credit {
+    font-size: 10px;
+  }
+}
