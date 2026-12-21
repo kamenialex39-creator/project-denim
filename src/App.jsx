@@ -19,7 +19,8 @@ const imagePath = (number, extension) =>
 const products = [
   {
     id: 'jorts-anniversary',
-    name: 'projectDENIM JORTS ANNIVERSARY EDITION R1200',
+    name: 'projectDENIM JORTS ANNIVERSARY EDITION',
+    price: 'R1200',
     cover: imagePath(1, 'png'),
     images: [1, 2, 3, 4, 6, 9].map((n) =>
       imagePath(n, [1, 2, 3].includes(n) ? 'png' : 'jpg')
@@ -27,7 +28,8 @@ const products = [
   },
   {
     id: 'jorts-classic',
-    name: 'projectDENIM JORTS CLASSIC R900',
+    name: 'projectDENIM JORTS CLASSIC',
+    price: 'R900',
     cover: imagePath(7, 'png'),
     images: [7, 8, 10, 5].map((n) =>
       imagePath(n, [7, 8].includes(n) ? 'png' : 'jpg')
@@ -36,7 +38,7 @@ const products = [
 ];
 
 const productWhatsApp = (product) => {
-  const message = `Hello ProjectDenim, I'm interested in the ${product.name}. Please share size availability and ordering details.`;
+  const message = `Hello ProjectDenim, I'm interested in the ${product.name} (${product.price}). Please share size availability and ordering details.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 };
 
@@ -96,6 +98,9 @@ function ProductCard({ product }) {
 
       <div className="product-info">
         <h3>{product.name}</h3>
+        <p className="product-price" style={{ marginTop: '12px', fontSize: '15px', fontWeight: 500, letterSpacing: '0.2px', color: '#ffffff' }}>
+          {product.price}
+        </p>
       </div>
 
       <a className="product-enquire" href={productWhatsApp(product)} target="_blank" rel="noreferrer">
